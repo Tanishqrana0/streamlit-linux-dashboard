@@ -1,0 +1,16 @@
+streamlit
+paramiko
+pywhatkit
+psutil
+twilio
+numpy
+opencv-python
+beautifulsoup4
+requests
+fpdf
+urllib3
+matplotlib
+gradio
+google
+google-generativeai
+instagrapi
