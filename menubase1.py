@@ -169,6 +169,149 @@ elif page == "Web Scraper":
             except Exception as e:
                 st.error(f"🛑 Error: {e}")
 
+# Instagram Story
+elif page == "Instagram Story":
+    st.header("📸 Upload Instagram Photo")
+    ig_user = st.text_input("Instagram Username")
+    ig_pass = st.text_input("Instagram Password", type="password")
+    caption = st.text_input("Photo Caption", "Hello from Python!")
+    uploaded_file = st.file_uploader("Upload Image", type=["png", "jpg", "jpeg"])
+    if st.button("Upload to Instagram"):
+        if uploaded_file is not None:
+            with open("temp_upload.jpg", "wb") as f:
+                f.write(uploaded_file.getbuffer())
+            try:
+                from instagrapi import Client
+                cl = Client()
+                cl.login(ig_user, ig_pass)
+                cl.photo_upload("temp_upload.jpg", caption)
+                st.success("Photo uploaded successfully!")
+            except Exception as e:
+                st.error(f"Instagram Upload Failed: {e}")
+        else:
+            st.warning("Please upload an image before uploading.")
+
+#Face Swap
+elif page == "Face Swap":
+    st.header("🔄 Face Swap Tool")
+
+    uploaded_img1 = st.file_uploader("Upload First Face Image", type=["jpg", "jpeg", "png"])
+    uploaded_img2 = st.file_uploader("Upload Second Face Image", type=["jpg", "jpeg", "png"])
+
+    if uploaded_img1 and uploaded_img2:
+        # Read both images as arrays
+        img1 = cv2.imdecode(np.frombuffer(uploaded_img1.read(), np.uint8), cv2.IMREAD_COLOR)
+        img2 = cv2.imdecode(np.frombuffer(uploaded_img2.read(), np.uint8), cv2.IMREAD_COLOR)
+
+        # Load Haar cascade
+        face_cascade = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
+
+        def detect_face(img):
+            gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+            faces = face_cascade.detectMultiScale(gray, scaleFactor=1.1, minNeighbors=5)
+            if len(faces) == 0:
+                return None, None
+            x, y, w, h = faces[0]
+            face_region = img[y:y+h, x:x+w]
+            return face_region, (x, y, w, h)
+
+        # Detect faces
+        face1, coords1 = detect_face(img1)
+        face2, coords2 = detect_face(img2)
+
+        if face1 is None or face2 is None:
+            st.error("❌ Could not detect face in one or both images.")
+        else:
+            # Resize faces to match
+            face2_resized = cv2.resize(face2, (coords1[2], coords1[3]))
+            face1_resized = cv2.resize(face1, (coords2[2], coords2[3]))
+
+            # Swap faces
+            img1_result = img1.copy()
+            img2_result = img2.copy()
+
+            x1, y1, w1, h1 = coords1
+            x2, y2, w2, h2 = coords2
+
+            img1_result[y1:y1+h1, x1:x1+w1] = face2_resized
+            img2_result[y2:y2+h2, x2:x2+w2] = face1_resized
+
+            # Show swapped results
+            st.image(cv2.cvtColor(img1_result, cv2.COLOR_BGR2RGB), caption="Image 1 with Face 2")
+            st.image(cv2.cvtColor(img2_result, cv2.COLOR_BGR2RGB), caption="Image 2 with Face 1")
+
+# Anonymous WhatsApp Message
+elif page == "Anonymous WhatsApp Message":
+    st.header("📤 Send Anonymous WhatsApp Message")
+
+    acc_sid = st.text_input("TWILIO ACCOUNT SID")
+    auth_token = st.text_input("TWILIO AUTH TOKEN", type="password")
+    from_whatsapp = st.text_input(
+        "Twilio Sandbox WhatsApp Number",
+        value="whatsapp:+14155238886"  
+    )
+    to_whatsapp = st.text_input(
+        "Recipient WhatsApp Number",
+        value="whatsapp:+91"      )
+    msg = st.text_area("Message", "Hello from WhatsApp via Twilio!")
+
+    if st.button("Send WhatsApp Message"):
+        if not acc_sid or not auth_token or not from_whatsapp or not to_whatsapp or not msg:
+            st.warning("⚠ Please fill in all fields before sending.")
+        else:
+            try:
+                client = Client(acc_sid, auth_token)
+                message = client.messages.create(
+                    from_=from_whatsapp,
+                    body=msg,
+                    to=to_whatsapp
+                )
+                st.success(f"✅ Message sent! SID: {message.sid}")
+            except Exception as e:
+                st.error(f"❌ Failed to send message: {e}")
+
+# SMS Sender
+elif page == "SMS Sender":
+    st.header("📩 Send SMS via Twilio")
+    sms_sid = st.text_input("TWILIO ACCOUNT SID")
+    sms_token = st.text_input("TWILIO ACCOUNT TOKEN", type="password")
+    from_sms = st.text_input("Sender Number (Twilio)", value="+16812215243")
+    to_sms = st.text_input("Receiver Number", value="+91XXXXXXXXXX")
+    sms_body = st.text_area("SMS Message", "Hello from Twilio SMS!")
+
+    if st.button("Send SMS"):
+        try:
+            sms_client = Client(sms_sid, sms_token)
+            sms_msg = sms_client.messages.create(
+                body=sms_body,
+                from_=from_sms,
+                to=to_sms
+            )
+            st.success(f"✅ SMS sent! SID: {sms_msg.sid}")
+        except Exception as e:
+            st.error(f"❌ SMS failed: {e}")
+
+# Google Search
+elif page == "Google Search":
+    st.header("🔍 Google Search Tool")
+    query = st.text_input("Enter your search query")
+    num_results = st.slider("Number of results", 1, 20, 10)
+
+    if st.button("Search"):
+        if not query.strip():
+            st.warning("⚠ Please enter a search term.")
+        else:
+            try:
+                results = list(search(query, num_results=num_results))
+                if results:
+                    st.success(f"Found {len(results)} results:")
+                    for i, url in enumerate(results, 1):
+                        st.markdown(f"**{i}.** [{url}]({url})")
+                else:
+                    st.info("No results found.")
+            except Exception as e:
+                st.error(f"❌ Error: {e}")
+
 # Linux Tasks
 elif page == "Linux Tasks":
     st.title("✏️ Linux Tasks")
