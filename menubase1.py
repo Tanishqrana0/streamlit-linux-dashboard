@@ -24,7 +24,7 @@ import time
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 # === Gemini API Configuration ===
-GEMINI_API_KEY = "AIzaSyC62E5Ef1Ufeo_TcJLbc8v3QZnZHIir2ow"
+GEMINI_API_KEY = "YOUR_API_KEY"
 if not GEMINI_API_KEY or GEMINI_API_KEY == "YOUR_GEMINI_API_KEY":
     st.error("❌ Please set your Gemini API key in the code or Streamlit secrets.")
     st.stop()
