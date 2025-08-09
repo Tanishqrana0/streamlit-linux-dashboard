@@ -14,3 +14,10 @@ gradio
 google
 google-generativeai
 instagrapi
+
+
+
+
+
+
+
